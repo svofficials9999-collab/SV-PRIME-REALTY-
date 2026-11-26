@@ -373,3 +373,46 @@
       new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
       ensure();
     })();
+    /* Site visit checklist: bilingual checkbox list of things to verify during a plot visit, with a done counter. Injected after the Book Site Visit card and follows that tab. Adds only; no storage. */
+    (function(){
+      var ITEMS=[
+        ['Ask for the approval copy (DTCP / HMDA / RERA as applicable)','\u0C05\u0C2A\u0C4D\u0C30\u0C42\u0C35\u0C32\u0C4D \u0C15\u0C3E\u0C2A\u0C40 \u0C05\u0C21\u0C17\u0C02\u0C21\u0C3F'],
+        ['Check the EC (Encumbrance Certificate)','EC \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F'],
+        ['Note the survey number','\u0C38\u0C30\u0C4D\u0C35\u0C47 \u0C28\u0C02\u0C2C\u0C30\u0C4D \u0C28\u0C4B\u0C1F\u0C4D \u0C1A\u0C47\u0C38\u0C41\u0C15\u0C4B\u0C02\u0C21\u0C3F'],
+        ['Walk the plot boundaries','\u0C2A\u0C4D\u0C32\u0C3E\u0C1F\u0C4D \u0C2C\u0C4C\u0C02\u0C21\u0C30\u0C40\u0C32\u0C41 \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F'],
+        ['Check road access and width','\u0C30\u0C4B\u0C21\u0C4D\u0C21\u0C41 \u0C2F\u0C3E\u0C15\u0C4D\u0C38\u0C46\u0C38\u0C4D, \u0C35\u0C46\u0C21\u0C32\u0C4D\u0C2A\u0C41 \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F'],
+        ['Ask about water and electricity','\u0C28\u0C40\u0C30\u0C41, \u0C15\u0C30\u0C46\u0C02\u0C1F\u0C4D \u0C17\u0C41\u0C30\u0C3F\u0C02\u0C1A\u0C3F \u0C05\u0C21\u0C17\u0C02\u0C21\u0C3F'],
+        ['Compare the rate with nearby plots','\u0C2A\u0C15\u0C4D\u0C15 \u0C2A\u0C4D\u0C32\u0C3E\u0C1F\u0C4D\u0C32 \u0C27\u0C30\u0C32\u0C41 \u0C2A\u0C4B\u0C32\u0C4D\u0C1A\u0C02\u0C21\u0C3F'],
+        ['Talk to neighbours if you can','\u0C2A\u0C15\u0C4D\u0C15\u0C35\u0C3E\u0C30\u0C3F\u0C28\u0C3F \u0C15\u0C42\u0C21\u0C3E \u0C05\u0C21\u0C17\u0C02\u0C21\u0C3F']
+      ];
+      function anchor(){return document.getElementById('svx-visit')}
+      function count(){
+        var s=document.getElementById('svp-visitlist');if(!s)return;
+        var n=s.querySelectorAll('.svp-vl-cb:checked').length;
+        var c=document.getElementById('svp-vl-count');
+        if(c)c.textContent=n+' / '+ITEMS.length+' \u0C2A\u0C42\u0C30\u0C4D\u0C24\u0C3F \u00B7 done';
+      }
+      function sync(a){var s=document.getElementById('svp-visitlist');if(s&&a)s.hidden=a.hidden}
+      function ensure(){
+        var a=anchor();if(!a||!a.parentNode)return;
+        var s=document.getElementById('svp-visitlist');
+        if(s){sync(a);return}
+        s=document.createElement('section');s.id='svp-visitlist';s.className='svx-card';s.setAttribute('aria-label','Site visit checklist');
+        s.hidden=a.hidden;
+        var h='<span class="svx-kicker">Visit \u00B7 Be ready</span>'
+          +'<h2>Site Visit Checklist \u00B7 \u0C38\u0C48\u0C1F\u0C4D \u0C35\u0C3F\u0C1C\u0C3F\u0C1F\u0C4D \u0C1A\u0C46\u0C15\u0C4D \u0C32\u0C3F\u0C38\u0C4D\u0C1F\u0C4D</h2>'
+          +'<p class="svx-muted">\u0C35\u0C3F\u0C1C\u0C3F\u0C1F\u0C4D\u0C32\u0C4B \u0C07\u0C35\u0C3F \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F. Tick these off during your visit - they stay only on this screen, nothing is saved.</p>';
+        for(var i=0;i<ITEMS.length;i++){
+          h+='<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#dce6f2;margin:7px 0;cursor:pointer">'
+            +'<input type="checkbox" class="svp-vl-cb" style="margin-top:2px;accent-color:#f2c75c;width:16px;height:16px;flex:none">'
+            +'<span>'+ITEMS[i][0]+' \u00B7 '+ITEMS[i][1]+'</span></label>';
+        }
+        h+='<p class="svx-muted" id="svp-vl-count" aria-live="polite" style="margin-top:8px">0 / '+ITEMS.length+' \u0C2A\u0C42\u0C30\u0C4D\u0C24\u0C3F \u00B7 done</p>';
+        s.innerHTML=h;
+        a.parentNode.insertBefore(s,a.nextSibling);
+        s.addEventListener('change',function(e){if(e.target&&e.target.classList.contains('svp-vl-cb'))count()});
+      }
+      var pend=false;
+      new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
+      ensure();
+    })();
