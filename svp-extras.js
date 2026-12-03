@@ -416,3 +416,42 @@
       new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
       ensure();
     })();
+    /* Down payment planner: property price + down payment % -> down payment amount and loan needed. Injected after the plot-price card and follows the EMI tab. Adds only. */
+    (function(){
+      function anchor(){return document.getElementById('svp-plotcalc')||document.getElementById('svp-elig')||document.getElementById('svx-emi')}
+      function fmt(n){return '\u20B9'+Math.round(n).toLocaleString('en-IN')}
+      function calc(){
+        var err=document.getElementById('svp-dp-err'),out=document.getElementById('svp-dp-out');
+        var p=parseFloat(document.getElementById('svp-dp-p').value),
+            pc=parseFloat(document.getElementById('svp-dp-pc').value);
+        err.hidden=true;out.hidden=true;
+        if(!(p>0)||!(pc>=0)||pc>100){err.textContent='\u0C35\u0C3F\u0C35\u0C30\u0C3E\u0C32\u0C41 \u0C38\u0C30\u0C3F\u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F. Please check the values.';err.hidden=false;return}
+        var d=p*pc/100;
+        document.getElementById('svp-dp-amt').textContent=fmt(d);
+        document.getElementById('svp-dp-loan').textContent=fmt(p-d);
+        out.hidden=false;
+      }
+      function sync(a){var s=document.getElementById('svp-dpplan');if(s&&a)s.hidden=a.hidden}
+      function ensure(){
+        var a=anchor();if(!a||!a.parentNode)return;
+        var s=document.getElementById('svp-dpplan');
+        if(s){sync(a);return}
+        s=document.createElement('section');s.id='svp-dpplan';s.className='svx-card';s.setAttribute('aria-label','Down payment planner');
+        s.hidden=a.hidden;
+        s.innerHTML='<span class="svx-kicker">Home Loan \u00B7 Down payment</span>'
+          +'<h2>Down Payment Planner \u00B7 \u0C21\u0C4C\u0C28\u0C4D \u0C2A\u0C47\u0C2E\u0C46\u0C02\u0C1F\u0C4D \u0C32\u0C46\u0C15\u0C4D\u0C15</h2>'
+          +'<p class="svx-muted">\u0C21\u0C4C\u0C28\u0C4D \u0C2A\u0C47\u0C2E\u0C46\u0C02\u0C1F\u0C4D \u0C0E\u0C02\u0C24, \u0C32\u0C4B\u0C28\u0C4D \u0C0E\u0C02\u0C24 \u0C15\u0C3E\u0C35\u0C3E\u0C32\u0C4B \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F. See your down payment and the loan needed. Indicative only - registration and other charges are extra.</p>'
+          +'<label class="svx-field">Property price (\u20B9) \u00B7 \u0C2A\u0C4D\u0C30\u0C3E\u0C2A\u0C30\u0C4D\u0C1F\u0C40 \u0C27\u0C30<input id="svp-dp-p" type="number" inputmode="numeric" min="0" placeholder="e.g. 5000000" value="5000000"></label>'
+          +'<label class="svx-field">Down payment (%) \u00B7 \u0C21\u0C4C\u0C28\u0C4D \u0C2A\u0C47\u0C2E\u0C46\u0C02\u0C1F\u0C4D \u0C36\u0C3E\u0C24\u0C02<input id="svp-dp-pc" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="e.g. 20" value="20"></label>'
+          +'<p id="svp-dp-err" class="svx-err" role="alert" hidden></p>'
+          +'<button id="svp-dp-go" type="button" class="svx-btn">\u0C32\u0C46\u0C15\u0C4D\u0C15 \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F \u00B7 Calculate</button>'
+          +'<div class="svx-emi-out" id="svp-dp-out" aria-live="polite" hidden>'
+          +'<span>\u0C21\u0C4C\u0C28\u0C4D \u0C2A\u0C47\u0C2E\u0C46\u0C02\u0C1F\u0C4D \u00B7 Down payment</span><span class="svx-big" id="svp-dp-amt"></span>'
+          +'<span class="svx-row"><span>\u0C32\u0C4B\u0C28\u0C4D \u0C05\u0C35\u0C38\u0C30\u0C02 \u00B7 Loan needed</span><b id="svp-dp-loan" style="color:#fff"></b></span></div>';
+        a.parentNode.insertBefore(s,a.nextSibling);
+        s.querySelector('#svp-dp-go').addEventListener('click',calc);
+      }
+      var pend=false;
+      new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
+      ensure();
+    })();
