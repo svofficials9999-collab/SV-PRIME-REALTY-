@@ -455,3 +455,51 @@
       new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
       ensure();
     })();
+
+    /* Area unit converter: sq yards, sq feet, sq metres and acres convert into each other as you type. Injected after the down-payment card and follows the EMI tab. Adds only; no storage. */
+    (function(){
+      function anchor(){return document.getElementById('svp-dpplan')||document.getElementById('svp-plotcalc')||document.getElementById('svx-emi')}
+      var F=[['svp-ac-yd',9],['svp-ac-ft',1],['svp-ac-m',10.7639104167097],['svp-ac-ac',43560]];
+      function fmt(n){
+        if(!isFinite(n)||n<0)return '';
+        if(n>=1000)return String(Math.round(n));
+        if(n>=1)return String(Math.round(n*100)/100);
+        return String(Math.round(n*10000)/10000);
+      }
+      var lock=false;
+      function conv(src){
+        if(lock)return;
+        lock=true;
+        try{
+          var i=-1,k;
+          for(k=0;k<F.length;k++){if(F[k][0]===src){i=k}}
+          if(i<0)return;
+          var raw=document.getElementById(F[i][0]).value,v=parseFloat(raw);
+          if(raw===''||!isFinite(v)||v<0){for(k=0;k<F.length;k++){if(k!==i){document.getElementById(F[k][0]).value=''}}return}
+          var base=v*F[i][1];
+          for(k=0;k<F.length;k++){if(k!==i){document.getElementById(F[k][0]).value=fmt(base/F[k][1])}}
+        }finally{lock=false}
+      }
+      function sync(a){var s=document.getElementById('svp-areaconv');if(s&&a)s.hidden=a.hidden}
+      function ensure(){
+        var a=anchor();if(!a||!a.parentNode)return;
+        var s=document.getElementById('svp-areaconv');
+        if(s){sync(a);return}
+        s=document.createElement('section');s.id='svp-areaconv';s.className='svx-card';s.setAttribute('aria-label','Area unit converter');
+        s.hidden=a.hidden;
+        s.innerHTML='<span class="svx-kicker">Plots \u00B7 Area</span>'
+          +'<h2>Area Converter \u00B7 \u0C35\u0C3F\u0C38\u0C4D\u0C24\u0C40\u0C30\u0C4D\u0C23\u0C02 \u0C2E\u0C3E\u0C30\u0C4D\u0C2A\u0C3F\u0C21\u0C3F</h2>'
+          +'<p class="svx-muted">\u0C0F\u0C26\u0C48\u0C28\u0C3E \u0C12\u0C15 \u0C2F\u0C42\u0C28\u0C3F\u0C1F\u0C4D\u200C\u0C32\u0C4B \u0C35\u0C3F\u0C32\u0C41\u0C35 \u0C1F\u0C48\u0C2A\u0C4D \u0C1A\u0C47\u0C2F\u0C02\u0C21\u0C3F - \u0C2E\u0C3F\u0C17\u0C24\u0C3E \u0C35\u0C3F\u0C32\u0C41\u0C35\u0C32\u0C41 \u0C06\u0C1F\u0C4B\u0C2E\u0C47\u0C1F\u0C3F\u0C15\u0C4D\u200C\u0C17\u0C3E \u0C2E\u0C3E\u0C30\u0C41\u0C24\u0C3E\u0C2F\u0C3F. Type in any one unit and the others update. Indicative conversion only.</p>'
+          +'<label class="svx-field">Sq yards \u00B7 \u0C17\u0C1C\u0C3E\u0C32\u0C41 (gajam)<input id="svp-ac-yd" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 200"></label>'
+          +'<label class="svx-field">Sq feet \u00B7 \u0C1A\u0C26\u0C30\u0C2A\u0C41 \u0C05\u0C21\u0C41\u0C17\u0C41\u0C32\u0C41<input id="svp-ac-ft" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1800"></label>'
+          +'<label class="svx-field">Sq metres \u00B7 \u0C1A\u0C26\u0C30\u0C2A\u0C41 \u0C2E\u0C40\u0C1F\u0C30\u0C4D\u0C32\u0C41<input id="svp-ac-m" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 167.23"></label>'
+          +'<label class="svx-field">Acres \u00B7 \u0C0E\u0C15\u0C30\u0C3E\u0C32\u0C41<input id="svp-ac-ac" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 0.0413"></label>'
+          +'<p class="svx-muted" style="margin-top:2px">1 \u0C17\u0C1C\u0C02 = 9 \u0C1A.\u0C05 \u00B7 1 \u0C0E\u0C15\u0C30\u0C02 = 4,840 \u0C17\u0C1C\u0C3E\u0C32\u0C41 \u00B7 1 \u0C1A.\u0C2E\u0C40 = 10.764 \u0C1A.\u0C05</p>';
+        a.parentNode.insertBefore(s,a.nextSibling);
+        var k;
+        for(k=0;k<F.length;k++){(function(id){var el=document.getElementById(id);if(el){el.addEventListener('input',function(){conv(id)})}})(F[k][0])}
+      }
+      var pend=false;
+      new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
+      ensure();
+    })();
