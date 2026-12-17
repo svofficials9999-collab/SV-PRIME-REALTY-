@@ -506,3 +506,52 @@
       new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
       ensure();
     })();
+
+    /* Balance transfer savings: outstanding loan + current rate + remaining months + a new rate -> old EMI, new EMI, monthly saving and total interest saved. Injected after the plot-comparison card and follows the EMI tab. Adds only; no storage. */
+    (function(){
+      function anchor(){return document.getElementById('svp-compare')||document.getElementById('svp-dpplan')||document.getElementById('svx-emi')}
+      function fmt(n){return '\u20B9'+Math.round(n).toLocaleString('en-IN')}
+      function emi(P,ar,n){var r=ar/1200;return P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1)}
+      function num(id){return parseFloat(document.getElementById(id).value)}
+      function calc(){
+        var err=document.getElementById('svp-bt-err'),out=document.getElementById('svp-bt-out');
+        var P=num('svp-bt-p'),r1=num('svp-bt-r1'),n=num('svp-bt-n'),r2=num('svp-bt-r2');
+        err.hidden=true;out.hidden=true;
+        if(!(P>0)||!(r1>0)||r1>50||!(r2>0)||r2>50||!(n>=1)||n>600){err.textContent='\u0C35\u0C3F\u0C35\u0C30\u0C3E\u0C32\u0C41 \u0C38\u0C30\u0C3F\u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F. Please check the values.';err.hidden=false;return}
+        n=Math.round(n);
+        var e1=emi(P,r1,n),e2=emi(P,r2,n),save=e1-e2,total=save*n;
+        document.getElementById('svp-bt-e1').textContent=fmt(e1);
+        document.getElementById('svp-bt-e2').textContent=fmt(e2);
+        document.getElementById('svp-bt-tot').textContent=fmt(Math.max(0,total));
+        var b=document.getElementById('svp-bt-best');
+        b.textContent=save>0?(fmt(save)+' \u0C2E\u0C3F\u0C17\u0C3F\u0C32\u0C3F\u0C28 \u0C32\u0C4B\u0C28\u0C4DER_MONTH'):'\u0C2E\u0C3F\u0C17\u0C3F\u0C32\u0C3F\u0C28 \u0C15\u0C3E\u0C32\u0C02 (\u0C28\u0C46\u0C32\u0C32\u0C41)OSAVE';
+        out.hidden=false;
+      }
+      function sync(a){var s=document.getElementById('svp-bt');if(s&&a)s.hidden=a.hidden}
+      function ensure(){
+        var a=anchor();if(!a||!a.parentNode)return;
+        var s=document.getElementById('svp-bt');
+        if(s){sync(a);return}
+        s=document.createElement('section');s.id='svp-bt';s.className='svx-card';s.setAttribute('aria-label','Balance transfer savings');
+        s.hidden=a.hidden;
+        s.innerHTML='<span class="svx-kicker">Home Loan \u00B7 Balance transfer</span>'
+          +'<h2>Balance Transfer Savings \u00B7 \u0C2C\u0C4D\u0C2F\u0C3E\u0C32\u0C46\u0C28\u0C4D\u0C38\u0C4D \u0C1F\u0C4D\u0C30\u0C3E\u0C28\u0C4D\u0C38\u0C4D\u0C2B\u0C30\u0C4D \u0C2A\u0C4A\u0C26\u0C41\u0C2A\u0C41</h2>'
+          +'<p class="svx-muted">\u0C2E\u0C40 \u0C32\u0C4B\u0C28\u0C4D\u200C\u0C28\u0C41 \u0C24\u0C15\u0C4D\u0C15\u0C41\u0C35 \u0C35\u0C21\u0C4D\u0C21\u0C40\u0C15\u0C3F \u0C2E\u0C3E\u0C30\u0C3F\u0C38\u0C4D\u0C24\u0C47 \u0C28\u0C46\u0C32\u0C15\u0C41 \u0C0E\u0C02\u0C24 \u0C06\u0C26\u0C3E \u0C05\u0C35\u0C41\u0C24\u0C41\u0C02\u0C26\u0C4B \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F. See the monthly saving if you move the loan to a lower rate. Indicative only - bank charges are extra and sanction is the bank\u2019s call.</p>'
+          +'<label class="svx-field">Outstanding loan (\u20B9) \u00B7 \u0C2E\u0C3F\u0C17\u0C3F\u0C32\u0C3F\u0C28 \u0C32\u0C4B\u0C28\u0C4D<input id="svp-bt-p" type="number" inputmode="numeric" min="0" placeholder="e.g. 2000000" value="2000000"></label>'
+          +'<label class="svx-field">Current interest rate (%) \u00B7 \u0C2A\u0C4D\u0C30\u0C38\u0C4D\u0C24\u0C41\u0C24 \u0C35\u0C21\u0C4D\u0C21\u0C40 \u0C30\u0C47\u0C1F\u0C41<input id="svp-bt-r1" type="number" inputmode="decimal" min="0" step="0.05" placeholder="e.g. 9.5" value="9.5"></label>'
+          +'<label class="svx-field">Remaining tenure (months) \u00B7 \u0C2E\u0C3F\u0C17\u0C3F\u0C32\u0C3F\u0C28 \u0C15\u0C3E\u0C32\u0C02 (\u0C28\u0C46\u0C32\u0C32\u0C41)<input id="svp-bt-n" type="number" inputmode="numeric" min="1" placeholder="e.g. 120" value="120"></label>'
+          +'<label class="svx-field">New interest rate (%) \u00B7 \u0C15\u0C4A\u0C24\u0C4D\u0C24 \u0C35\u0C21\u0C4D\u0C21\u0C40 \u0C30\u0C47\u0C1F\u0C41<input id="svp-bt-r2" type="number" inputmode="decimal" min="0" step="0.05" placeholder="e.g. 8.5" value="8.5"></label>'
+          +'<p id="svp-bt-err" class="svx-err" role="alert" hidden></p>'
+          +'<button id="svp-bt-go" type="button" class="svx-btn">\u0C32\u0C46\u0C15\u0C4D\u0C15 \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F \u00B7 Calculate</button>'
+          +'<div class="svx-emi-out" id="svp-bt-out" aria-live="polite" hidden>'
+          +'<span>EMI \u0C2E\u0C30\u0C3F\u0C2F\u0C41 \u0C2A\u0C4A\u0C26\u0C41\u0C2A\u0C41 \u00B7 EMI and savings</span><span class="svx-big" id="svp-bt-best"></span>'
+          +'<span class="svx-row"><span>\u0C2A\u0C4D\u0C30\u0C38\u0C4D\u0C24\u0C41\u0C24 EMI \u00B7 Current EMI</span><b id="svp-bt-e1" style="color:#fff"></b></span>'
+          +'<span class="svx-row"><span>\u0C15\u0C4A\u0C24\u0C4D\u0C24 EMI \u00B7 New EMI</span><b id="svp-bt-e2" style="color:#fff"></b></span>'
+          +'<span class="svx-row"><span>\u0C2E\u0C4A\u0C24\u0C4D\u0C24\u0C02 \u0C35\u0C21\u0C4D\u0C21\u0C40 \u0C2A\u0C4A\u0C26\u0C41\u0C2A\u0C41 \u00B7 Total interest saved</span><b id="svp-bt-tot" style="color:#fff"></b></span></div>';
+        a.parentNode.insertBefore(s,a.nextSibling);
+        s.querySelector('#svp-bt-go').addEventListener('click',calc);
+      }
+      var pend=false;
+      new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
+      ensure();
+    })();
