@@ -524,7 +524,7 @@
         document.getElementById('svp-bt-e2').textContent=fmt(e2);
         document.getElementById('svp-bt-tot').textContent=fmt(Math.max(0,total));
         var b=document.getElementById('svp-bt-best');
-        b.textContent=save>0?(fmt(save)+' \u0C2E\u0C3F\u0C17\u0C3F\u0C32\u0C3F\u0C28 \u0C32\u0C4B\u0C28\u0C4DER_MONTH'):'\u0C2E\u0C3F\u0C17\u0C3F\u0C32\u0C3F\u0C28 \u0C15\u0C3E\u0C32\u0C02 (\u0C28\u0C46\u0C32\u0C32\u0C41)OSAVE';
+        b.textContent=save>0?(fmt(save)+'  / \u0C28\u0C46\u0C32'):'\u0C2A\u0C4A\u0C26\u0C41\u0C2A\u0C41 \u0C32\u0C47\u0C26\u0C41 \u00B7 No saving';
         out.hidden=false;
       }
       function sync(a){var s=document.getElementById('svp-bt');if(s&&a)s.hidden=a.hidden}
