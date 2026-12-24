@@ -555,3 +555,50 @@
       new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
       ensure();
     })();
+
+    /* Tenure planner: loan amount + rate + the EMI you can pay -> months to repay, years and months, total paid and total interest. Injected after the balance-transfer card and follows the EMI tab. Adds only; no storage. */
+    (function(){
+      function anchor(){return document.getElementById('svp-bt')||document.getElementById('svp-compare')||document.getElementById('svx-emi')}
+      function fmt(n){return '\u20B9'+Math.round(n).toLocaleString('en-IN')}
+      function num(id){return parseFloat(document.getElementById(id).value)}
+      function calc(){
+        var err=document.getElementById('svp-tn-err'),out=document.getElementById('svp-tn-out');
+        var P=num('svp-tn-p'),rate=num('svp-tn-r'),e=num('svp-tn-e');
+        err.hidden=true;out.hidden=true;
+        if(!(P>0)||!(rate>0)||rate>50||!(e>0)){err.textContent='\u0C35\u0C3F\u0C35\u0C30\u0C3E\u0C32\u0C41 \u0C38\u0C30\u0C3F\u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F. Please check the values.';err.hidden=false;return}
+        var r=rate/1200,monthInt=P*r;
+        if(e<=monthInt){err.textContent='EMI \u0C28\u0C46\u0C32\u0C35\u0C3E\u0C30\u0C40 \u0C35\u0C21\u0C4D\u0C21\u0C40 \u0C15\u0C02\u0C1F\u0C47 \u0C0E\u0C15\u0C4D\u0C15\u0C41\u0C35 \u0C09\u0C02\u0C21\u0C3E\u0C32\u0C3F. EMI must be more than the monthly interest.';err.hidden=false;return}
+        var m=Math.ceil(-Math.log(1-monthInt/e)/Math.log(1+r));
+        document.getElementById('svp-tn-big').textContent=Math.floor(m/12)+' \u0C38\u0C02. '+String(m%12)+' \u0C28\u0C46.';
+        document.getElementById('svp-tn-mons').textContent=String(m);
+        document.getElementById('svp-tn-tot').textContent=fmt(m*e);
+        document.getElementById('svp-tn-int').textContent=fmt(m*e-P);
+        out.hidden=false;
+      }
+      function sync(a){var s=document.getElementById('svp-tenure');if(s&&a)s.hidden=a.hidden}
+      function ensure(){
+        var a=anchor();if(!a||!a.parentNode)return;
+        var s=document.getElementById('svp-tenure');
+        if(s){sync(a);return}
+        s=document.createElement('section');s.id='svp-tenure';s.className='svx-card';s.setAttribute('aria-label','Loan tenure planner');
+        s.hidden=a.hidden;
+        s.innerHTML='<span class="svx-kicker">Home Loan \u00B7 Tenure</span>'
+          +'<h2>Loan Tenure Planner \u00B7 \u0C32\u0C4B\u0C28\u0C4D \u0C0E\u0C2A\u0C4D\u0C2A\u0C41\u0C21\u0C41 \u0C24\u0C40\u0C30\u0C41\u0C24\u0C41\u0C02\u0C26\u0C3F</h2>'
+          +'<p class="svx-muted">\u0C28\u0C46\u0C32\u0C15\u0C41 \u0C0E\u0C02\u0C24 \u0C15\u0C1F\u0C4D\u0C1F\u0C17\u0C32\u0C30\u0C4B \u0C07\u0C35\u0C4D\u0C35\u0C02\u0C21\u0C3F - \u0C32\u0C4B\u0C28\u0C4D \u0C0E\u0C28\u0C4D\u0C28\u0C3F \u0C28\u0C46\u0C32\u0C32\u0C4D\u0C32\u0C4B \u0C24\u0C40\u0C30\u0C41\u0C24\u0C41\u0C02\u0C26\u0C4B \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F. Enter the EMI you can pay to see how long the loan takes. Indicative only.</p>'
+          +'<label class="svx-field">Loan amount (\u20B9) \u00B7 \u0C32\u0C4B\u0C28\u0C4D \u0C2E\u0C4A\u0C24\u0C4D\u0C24\u0C02<input id="svp-tn-p" type="number" inputmode="numeric" min="0" placeholder="e.g. 2000000" value="2000000"></label>'
+          +'<label class="svx-field">Interest rate (%) \u00B7 \u0C35\u0C21\u0C4D\u0C21\u0C40 \u0C30\u0C47\u0C1F\u0C41 (%)<input id="svp-tn-r" type="number" inputmode="decimal" min="0" step="0.05" placeholder="e.g. 9" value="9"></label>'
+          +'<label class="svx-field">EMI you can pay (\u20B9) \u00B7 \u0C28\u0C46\u0C32\u0C15\u0C41 \u0C15\u0C1F\u0C4D\u0C1F\u0C17\u0C32 EMI<input id="svp-tn-e" type="number" inputmode="numeric" min="0" placeholder="e.g. 25000" value="25000"></label>'
+          +'<p id="svp-tn-err" class="svx-err" role="alert" hidden></p>'
+          +'<button id="svp-tn-go" type="button" class="svx-btn">\u0C32\u0C46\u0C15\u0C4D\u0C15 \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F \u00B7 Calculate</button>'
+          +'<div class="svx-emi-out" id="svp-tn-out" aria-live="polite" hidden>'
+          +'<span>\u0C24\u0C40\u0C30\u0C47 \u0C15\u0C3E\u0C32\u0C02 \u00B7 Time to repay</span><span class="svx-big" id="svp-tn-big"></span>'
+          +'<span class="svx-row"><span>\u0C2E\u0C4A\u0C24\u0C4D\u0C24\u0C02 \u0C28\u0C46\u0C32\u0C32\u0C41 \u00B7 Months</span><b id="svp-tn-mons" style="color:#fff"></b></span>'
+          +'<span class="svx-row"><span>\u0C2E\u0C4A\u0C24\u0C4D\u0C24\u0C02 \u0C15\u0C1F\u0C4D\u0C1F\u0C47\u0C26\u0C3F \u00B7 Total paid</span><b id="svp-tn-tot" style="color:#fff"></b></span>'
+          +'<span class="svx-row"><span>\u0C35\u0C21\u0C4D\u0C21\u0C40 \u00B7 Total interest</span><b id="svp-tn-int" style="color:#fff"></b></span></div>';
+        a.parentNode.insertBefore(s,a.nextSibling);
+        s.querySelector('#svp-tn-go').addEventListener('click',calc);
+      }
+      var pend=false;
+      new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;try{var a=anchor();if(a){ensure();sync(a)}}catch(x){}},250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
+      ensure();
+    })();
